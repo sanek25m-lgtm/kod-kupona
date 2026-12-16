@@ -53,7 +53,7 @@
     box.style.cssText = 'position:fixed;z-index:2147483647;bottom:1rem;left:1rem;right:1rem;max-width:540px;padding:20px;background:#fff;color:#172033;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 8px 32px #0003;font:16px/1.5 system-ui,sans-serif';
     const title = document.createElement('strong'); title.textContent = t[0];
     const p = document.createElement('p'); p.textContent = t[1];
-    const link = document.createElement('a'); link.href = '/' + (lang !== 'ru' && texts[lang] ? lang + '/' : '') + 'info/privacy.html'; link.textContent = t[5]; link.style.cssText = 'color:#1649ab;display:inline-block;margin:0 12px 12px 0';
+    const link = document.createElement('a'); link.href = (location.hostname === 'sanek25m-lgtm.github.io' && location.pathname.startsWith('/kod-kupona/') ? '/kod-kupona/' : '/') + (lang !== 'ru' && texts[lang] ? lang + '/' : '') + 'info/privacy.html'; link.textContent = t[5]; link.style.cssText = 'color:#1649ab;display:inline-block;margin:0 12px 12px 0';
     const yes = document.createElement('button'); yes.type = 'button'; yes.textContent = t[2]; yes.style.cssText = 'padding:10px 16px;border:0;border-radius:8px;background:#1554c0;color:white;cursor:pointer;margin:0 8px 0 0'; yes.onclick = () => save('yes');
     const no = document.createElement('button'); no.type = 'button'; no.textContent = t[3]; no.style.cssText = 'padding:10px 16px;border:1px solid #64748b;border-radius:8px;background:white;color:#172033;cursor:pointer'; no.onclick = () => save('no');
     box.append(title, p, link, document.createElement('br'), yes, no); document.body.appendChild(box);
