@@ -164,7 +164,8 @@
       navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || navigator.webdriver ||
       document.querySelector('script[data-couponatlas-cf-analytics], script[src^="'+SRC+'"]')) return;
   if (ROOT === '/kod-kupona') {
-    try { if (localStorage.getItem('kodkupona_analytics_consent_v1') !== 'yes') return; }
+    try { if (localStorage.getItem('kodkupona_analytics_consent_v1') !== 'yes' ||
+          localStorage.getItem('kodkupona_cf_web_analytics_consent_v1') !== 'yes') return; }
     catch (_) { return; }
   }
   const tag = document.createElement('script');

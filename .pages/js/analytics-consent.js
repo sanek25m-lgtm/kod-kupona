@@ -2,6 +2,17 @@
   'use strict';
   const key = 'kodkupona_analytics_consent_v1';
   const id = 'G-BWV4WZ4F4P';
+  const cfKey = 'kodkupona_cf_web_analytics_consent_v1';
+  const isGitHub = location.hostname === 'sanek25m-lgtm.github.io' &&
+    (location.pathname === '/kod-kupona' || location.pathname.startsWith('/kod-kupona/'));
+  const cfCopy = {
+  "ru": "На этой версии сайта Cloudflare Web Analytics также считает просмотры страниц без аналитических cookies.",
+  "en": "On this version of the site, Cloudflare Web Analytics also counts page views without analytics cookies.",
+  "kk": "Сайттың осы нұсқасында Cloudflare Web Analytics бет қаралымдарын аналитикалық cookie файлдарынсыз да есептейді.",
+  "tt": "Сайтның бу версиясендә Cloudflare Web Analytics бит карауларын аналитик cookie файлларын кулланмыйча да саный.",
+  "uz": "Saytning ushbu versiyasida Cloudflare Web Analytics sahifa ko‘rishlarini tahliliy cookie fayllarisiz ham hisoblaydi.",
+  "zh": "在此版本的网站上，Cloudflare Web Analytics 也会统计页面浏览量，但不使用分析 Cookie。"
+};
   const texts = {
     ru: ['Аналитические cookies', 'С вашего согласия Google Analytics помогает считать посещения, источники переходов и клики по ссылкам. Вы можете изменить выбор в любой момент.', 'Разрешить', 'Отклонить', 'Настройки cookies', 'Данные и настройки'],
     en: ['Analytics cookies', 'With your consent, Google Analytics measures visits, traffic sources and link clicks. You can change your choice at any time.', 'Allow', 'Decline', 'Cookie settings', 'Privacy and settings'],
@@ -12,8 +23,10 @@
   };
   const lang = (document.documentElement.lang || 'ru').split('-')[0];
   const t = texts[lang] || texts.ru;
+  const noticeText = t[1] + (isGitHub ? ' ' + (cfCopy[lang] || cfCopy.ru) : '');
   let choice = null;
-  try { choice = localStorage.getItem(key); } catch (_) {}
+  let cfChoice = null;
+  try { choice = localStorage.getItem(key); if (isGitHub) cfChoice = localStorage.getItem(cfKey); } catch (_) {}
   let loaded = false;
   function loadAnalytics() {
     if (loaded) return;
@@ -35,7 +48,7 @@
     }, true);
   }
   function save(value) {
-    try { localStorage.setItem(key, value); } catch (_) {}
+    try { localStorage.setItem(key, value); if (isGitHub) localStorage.setItem(cfKey, value); } catch (_) {}
     if (value === 'no') {
       document.cookie.split(';').forEach(part => {
         const name = part.split('=')[0].trim();
@@ -52,7 +65,7 @@
     const box = document.createElement('section'); box.id = 'kk-consent'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', t[0]);
     box.style.cssText = 'position:fixed;z-index:2147483647;bottom:1rem;left:1rem;right:1rem;max-width:540px;padding:20px;background:#fff;color:#172033;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 8px 32px #0003;font:16px/1.5 system-ui,sans-serif';
     const title = document.createElement('strong'); title.textContent = t[0];
-    const p = document.createElement('p'); p.textContent = t[1];
+    const p = document.createElement('p'); p.textContent = noticeText;
     const link = document.createElement('a'); link.href = '/' + (lang !== 'ru' && texts[lang] ? lang + '/' : '') + 'info/privacy.html'; link.textContent = t[5]; link.style.cssText = 'color:#1649ab;display:inline-block;margin:0 12px 12px 0';
     const yes = document.createElement('button'); yes.type = 'button'; yes.textContent = t[2]; yes.style.cssText = 'padding:10px 16px;border:0;border-radius:8px;background:#1554c0;color:white;cursor:pointer;margin:0 8px 0 0'; yes.onclick = () => save('yes');
     const no = document.createElement('button'); no.type = 'button'; no.textContent = t[3]; no.style.cssText = 'padding:10px 16px;border:1px solid #64748b;border-radius:8px;background:white;color:#172033;cursor:pointer'; no.onclick = () => save('no');
@@ -61,11 +74,12 @@
   function start() {
     if (/\/info\/privacy\.html$/.test(location.pathname)) {
       const main = document.querySelector('main');
-      if (main) { const notice = document.createElement('p'); notice.textContent = t[1]; main.appendChild(notice); }
+      if (main) { const notice = document.createElement('p'); notice.textContent = noticeText; main.appendChild(notice); }
     }
     const footer = document.querySelector('footer') || document.body;
     const settings = document.createElement('button'); settings.type = 'button'; settings.textContent = t[4]; settings.style.cssText = 'display:block;margin:12px auto;padding:8px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;cursor:pointer'; settings.onclick = show; footer.appendChild(settings);
-    if (choice === 'yes') loadAnalytics(); else if (choice !== 'no') show();
+    if (choice === 'yes') loadAnalytics();
+    if (choice !== 'no' && (choice !== 'yes' || (isGitHub && cfChoice === null))) show();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true}); else start();
 })();
